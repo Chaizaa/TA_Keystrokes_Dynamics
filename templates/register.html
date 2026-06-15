@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+{% set hide_nav = True %}
+
+{% block title %}JANUS // Create Account{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block body %}
+<!-- App Container -->
+<div
+    class="font-sans antialiased selection:bg-safety selection:text-void flex flex-col min-h-screen bg-void w-full relative select-none">
+
+    <!-- Background Elements -->
+    <div class="blueprint-grid blueprint-grid-fixed z-0 pointer-events-none"></div>
+
+    <!-- FIX: Opacity kanvas diubah dari 60 menjadi 10 agar super gelap seperti di halaman Login -->
+    <canvas id="topo-bg-canvas" class="fixed inset-0 w-full h-full z-0 opacity-10 pointer-events-none"></canvas>
+
+    <!-- Tactical Header -->
+    <header
+        class="border-b border-border-dim bg-void/80 backdrop-blur-md flex justify-between items-stretch h-16 shrink-0 z-50 sticky top-0">
+        <div class="flex items-center px-6 lg:px-8 border-r border-border-dim h-full">
+            <a href="/"
+                class="font-brutal text-2xl font-bold tracking-widest text-stark hover:text-safety transition-colors">JANUS</a>
+        </div>
+    </header>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-grow relative z-10 flex items-start sm:items-center justify-center p-4 py-12">
+
+        <!-- Centered Enrollment Card -->
+        <div
+            class="w-full max-w-lg bg-void/90 backdrop-blur-xl border border-border-dim p-8 md:p-12 shadow-2xl relative">
+
+            <!-- Header Baru -->
+            <div class="mb-10 text-center">
+                <h1 class="font-sans text-4xl md:text-5xl font-bold text-stark mb-2 tracking-wide uppercase">
+                    Register
+                </h1>
+                <p class="font-sans text-sm text-muted">
+                    Already have an account? <a href="/login" class="text-safety font-bold hover:underline">Sign In</a>
+                </p>
+            </div>
+
+            <form id="enrollment-form" class="flex flex-col gap-5" onsubmit="event.preventDefault();">
+
+                <!-- Username -->
+                <div>
+                    <label
+                        class="w-full text-[10px] text-muted font-bold uppercase tracking-widest mb-2 font-mono flex justify-between">
+                        <span>Username</span>
+                        <span id="username-status" class="text-safety"></span>
+                    </label>
+                    <input type="text" id="reg-username" class="w-full tactical-input py-3 px-4 text-xs tracking-wider "
+                        autocomplete="off" spellcheck="false" placeholder="Enter Username">
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label
+                        class="w-full text-[10px] text-safety font-bold uppercase tracking-widest mb-2 font-mono flex justify-between">
+                        <span>Email Address</span>
+                        <span id="email-status" class="text-muted"></span>
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="email" id="reg-email"
+                            class="w-full tactical-input py-3 px-4 text-xs tracking-wider" autocomplete="off"
+                            spellcheck="false" placeholder="operator@domain.com">
+                        <button type="button" id="btn-send-verification"
+                            class="shrink-0 bg-void border border-border-dim hover:border-safety text-stark hover:text-safety transition-colors font-mono text-[10px] font-bold uppercase tracking-widest px-4">
+                            Send Verification
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-muted mt-2 font-mono">Email must be verified before enrollment.</p>
+                </div>
+
+                <!-- Master Password -->
+                <div class="mt-2">
+                    <label
+                        class="block text-[10px] text-muted font-bold uppercase tracking-widest mb-2 font-mono">Master
+                        Password</label>
+                    <input type="password" id="master-password"
+                        class="w-full tactical-input py-3 px-4 text-xs tracking-wider text-safety" autocomplete="off"
+                        placeholder="••••••••">
+                    <p class="text-[10px] text-muted mt-2 font-mono">Master Password will be used for biometric
+                        enrollment</p>
+                </div>
+
+                <!-- Biometric Training Section -->
+                <div class="mt-4 pt-6 border-t border-border-dim opacity-50 pointer-events-none transition-opacity duration-300"
+                    id="training-section">
+                    <h3 class="text-[10px] font-bold text-muted tracking-widest uppercase mb-2 font-mono">Biometric
+                        Enrollment</h3>
+                    <p class="text-[10px] text-muted mb-6 font-mono">Type your password naturally to train the system
+                    </p>
+
+                    <!-- Progress Box -->
+                    <div class="bg-surface border border-border-dim p-5 mb-6 flex justify-between items-center cut-tl">
+                        <div>
+                            <div class="text-[10px] text-muted font-bold tracking-widest uppercase font-mono">Enrollment
+                                Progress</div>
+                            <div class="text-[10px] text-muted mt-1 font-mono">Take your time, type naturally</div>
+                        </div>
+                        <div class="text-4xl font-brutal text-stark" id="progress-text">
+                            <span id="current-count">0</span><span class="text-muted text-2xl"
+                                id="target-count">/10</span>
+                        </div>
+                    </div>
+
+                    <!-- Training Input -->
+                    <div>
+                        <label
+                            class="w-full text-[10px] text-muted font-bold uppercase tracking-widest mb-2 font-mono flex justify-between">
+                            <span>Type Password & Press Enter</span>
+                            <span id="sys-message" class="text-safety"></span>
+                        </label>
+                        <!-- CRUCIAL: Disabled paste/copy to ensure pure telemetry -->
+                        <input type="password" id="training-input"
+                            class="w-full tactical-input py-3 px-4 text-xs tracking-wider text-stark placeholder-muted/30"
+                            placeholder="Type your password here" autocomplete="off" onpaste="return false;"
+                            oncopy="return false;" oncut="return false;" ondrop="return false;">
+                    </div>
+                </div>
+
+                <!-- Final Submit Button -->
+                <a href="/login" id="btn-final-register"
+                    class="hidden text-center w-full bg-safety text-void font-bold text-[11px] uppercase tracking-widest py-4 hover:bg-opacity-90 transition-colors mt-4 font-mono">
+                    Proceed to Login
+                </a>
+
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- 1. Topographical Canvas (Mouse Reaction) ---
+        const topoBgCanvas = document.getElementById('topo-bg-canvas');
+        if (topoBgCanvas) {
+            const topoBgCtx = topoBgCanvas.getContext('2d');
+            let tWidth, tHeight;
+            let tMouse = { x: -1000, y: -1000 };
+
+            function initTopoBg() {
+                tWidth = topoBgCanvas.width = window.innerWidth;
+                tHeight = topoBgCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', initTopoBg);
+
+            // Track mouse globally
+            window.addEventListener('mousemove', (e) => {
+                tMouse.x = e.clientX;
+                tMouse.y = e.clientY;
+            });
+
+            const gridSpacing = 40;
+            function animateTopoBg() {
+                if (!tWidth || !tHeight) { requestAnimationFrame(animateTopoBg); return; }
+                topoBgCtx.clearRect(0, 0, tWidth, tHeight);
+                const cols = Math.floor(tWidth / gridSpacing) + 2;
+                const rows = Math.floor(tHeight / gridSpacing) + 2;
+                const points = [];
+
+                for (let i = 0; i < cols; i++) {
+                    points[i] = [];
+                    for (let j = 0; j < rows; j++) {
+                        let bx = i * gridSpacing, by = j * gridSpacing;
+                        let dx = tMouse.x - bx, dy = tMouse.y - by;
+                        let dist = Math.sqrt(dx * dx + dy * dy);
+                        let radius = 250, active = dist < radius;
+                        let elevation = active ? Math.exp(-(dist * dist) / (radius * radius * 0.5)) * 50 : 0;
+                        points[i][j] = { x: bx, y: by - elevation, dist: dist, active: active };
+                    }
+                }
+
+                topoBgCtx.lineWidth = 1;
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        let p = points[i][j];
+                        if (p.active) {
+                            topoBgCtx.beginPath();
+                            if (i < cols - 1 && points[i + 1][j].active) { topoBgCtx.moveTo(p.x, p.y); topoBgCtx.lineTo(points[i + 1][j].x, points[i + 1][j].y); }
+                            if (j < rows - 1 && points[i][j + 1].active) { topoBgCtx.moveTo(p.x, p.y); topoBgCtx.lineTo(points[i][j + 1].x, points[i][j + 1].y); }
+                            topoBgCtx.strokeStyle = `rgba(255, 69, 0, ${0.4 * (1 - p.dist / 250)})`;
+                            topoBgCtx.stroke();
+                        }
+                    }
+                }
+
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        let p = points[i][j];
+                        topoBgCtx.beginPath();
+                        topoBgCtx.arc(p.x, p.y, p.active ? 2 : 1, 0, Math.PI * 2);
+                        topoBgCtx.fillStyle = p.active ? `rgba(255, 69, 0, ${Math.max(0.2, 1 - p.dist / 250)})` : 'rgba(255, 255, 255, 0.03)';
+                        topoBgCtx.fill();
+                    }
+                }
+                requestAnimationFrame(animateTopoBg);
+            }
+            initTopoBg(); animateTopoBg();
+        }
+
+        // --- 2. Backend Integration & Biometric Logic ---
+        const usernameInput = document.getElementById('reg-username');
+        const emailInput = document.getElementById('reg-email');
+        const masterPwInput = document.getElementById('master-password');
+        const trainPwInput = document.getElementById('training-input');
+
+        const usernameStatus = document.getElementById('username-status');
+        const emailStatus = document.getElementById('email-status');
+        const trainingSection = document.getElementById('training-section');
+        const currentCountUI = document.getElementById('current-count');
+        const targetCountUI = document.getElementById('target-count');
+        const sysMsg = document.getElementById('sys-message');
+        const finalBtn = document.getElementById('btn-final-register');
+
+        let currentProgress = 0;
+        let isUsernameValid = false;
+        let isEmailVerified = false;
+
+        function refreshTrainingGate() {
+            // Training & master-password are only usable once both username is
+            // validated AND email is verified — matches the server-side gate.
+            const ok = isUsernameValid && isEmailVerified;
+            if (ok) {
+                trainingSection.classList.remove('opacity-50', 'pointer-events-none');
+                masterPwInput.disabled = false;
+            } else {
+                trainingSection.classList.add('opacity-50', 'pointer-events-none');
+                masterPwInput.disabled = true;
+            }
+        }
+        // Start with master password locked; mirrors training gate.
+        masterPwInput.disabled = true;
+
+        let rawKeyEvents = [];
+        let activeKeys = {};
+
+        function printMsg(msg, isError = false) {
+            sysMsg.innerText = msg;
+            sysMsg.className = isError ? "text-safety" : "text-[#FFFFFF]";
+            setTimeout(() => { if (sysMsg.innerText === msg) sysMsg.innerText = ""; }, 3000);
+        }
+
+        // --- API 1: Check Username (Triggered on blur or auto-fill) ---
+        const checkUsernameLogic = async () => {
+            const username = usernameInput.value.trim();
+            if (username.length < 3) return;
+
+            usernameStatus.innerText = "CHECKING...";
+            usernameStatus.className = "text-muted";
+
+            try {
+                const res = await fetch('/api/check_username', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, mode: 'register' })
+                });
+                const data = await res.json();
+
+                if (data.status === 'available' || data.status === 'resumable') {
+                    usernameStatus.innerText = "VALID";
+                    usernameStatus.className = "text-stark";
+                    isUsernameValid = true;
+
+                    // Set progress if resuming
+                    if (data.enrollment_count !== undefined) {
+                        currentProgress = data.enrollment_count;
+                        currentCountUI.innerText = currentProgress;
+                    }
+                } else {
+                    usernameStatus.innerText = data.status === 'taken' ? "TAKEN" : "INVALID";
+                    usernameStatus.className = "text-safety";
+                    isUsernameValid = false;
+                }
+                refreshTrainingGate();
+            } catch (err) {
+                usernameStatus.innerText = "SYS ERROR";
+                usernameStatus.className = "text-safety";
+            }
+        };
+
+        usernameInput.addEventListener('blur', checkUsernameLogic);
+
+        // --- 1.5 Auto-fill from URL Params (Return from Verification) ---
+        // NOTE: ?verified=1 only flips the UI hint — the actual gate is server-side
+        // (email_verified flag in DB). The server will reject /api/register_sample
+        // with EMAIL_NOT_VERIFIED / EMAIL_VERIFICATION_REQUIRED if the flag is false,
+        // so this URL param cannot be used to bypass verification.
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('username')) {
+            usernameInput.value = urlParams.get('username');
+            if (urlParams.has('email')) {
+                emailInput.value = urlParams.get('email');
+            }
+            if (urlParams.get('verified') === '1') {
+                const btnSend = document.getElementById('btn-send-verification');
+                if (btnSend) {
+                    btnSend.innerText = "VERIFIED";
+                    btnSend.disabled = true;
+                    btnSend.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                emailInput.readOnly = true;
+                emailStatus.innerText = "VERIFIED";
+                emailStatus.className = "text-stark";
+                isEmailVerified = true;
+            }
+            // Auto-trigger validation; refreshTrainingGate runs from inside it.
+            setTimeout(checkUsernameLogic, 500);
+        }
+
+        // --- Event Listeners for Keystrokes ---
+        trainPwInput.addEventListener('keydown', (e) => {
+            // Block OS auto-repeat from producing extra chars in the input —
+            // biometric telemetry must reflect one physical press per char.
+            // Backspace is allowed to repeat for ergonomic correction.
+            if (e.repeat && e.key !== 'Backspace') {
+                e.preventDefault();
+                return;
+            }
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                processTrainingSample();
+                return;
+            }
+
+            rawKeyEvents.push({
+                key: e.key,
+                code: e.code,
+                evt: 'd',
+                t: performance.now(),
+                isRepeat: false
+            });
+
+            if (!activeKeys[e.key]) activeKeys[e.key] = Date.now();
+        });
+
+        trainPwInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') return;
+
+            rawKeyEvents.push({
+                key: e.key,
+                code: e.code,
+                evt: 'u',
+                t: performance.now()
+            });
+
+            if (activeKeys[e.key]) {
+                delete activeKeys[e.key];
+            }
+        });
+
+        trainPwInput.addEventListener('input', () => {
+            if (trainPwInput.value === '') {
+                rawKeyEvents = [];
+                activeKeys = {};
+            }
+        });
+
+        const btnSendVerification = document.getElementById('btn-send-verification');
+
+        // --- API: Send Email Verification ---
+        if (btnSendVerification) {
+            btnSendVerification.addEventListener('click', async () => {
+                const username = usernameInput.value.trim();
+                const email = emailInput.value.trim();
+
+                if (!isUsernameValid) {
+                    printMsg("VALIDATE USERNAME FIRST", true);
+                    usernameInput.focus();
+                    return;
+                }
+                if (!email) {
+                    printMsg("EMAIL REQUIRED", true);
+                    emailInput.focus();
+                    return;
+                }
+
+                // Ubah state tombol biar keliatan loading
+                const originalText = btnSendVerification.innerText;
+                btnSendVerification.innerText = "SENDING...";
+                btnSendVerification.disabled = true;
+
+                try {
+                    const res = await fetch('/api/send_verification', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: username, email: email })
+                    });
+                    const data = await res.json();
+
+                    if (res.ok && data.success) {
+                        printMsg("VERIFICATION SENT!");
+                        // Langsung lempar ke halaman verifikasi setelah sukses
+                        setTimeout(() => {
+                            window.location.href = `/verify?username=${encodeURIComponent(username)}`;
+                        }, 1000);
+                    } else {
+                        printMsg(data.message || "FAILED TO SEND", true);
+                        btnSendVerification.innerText = originalText;
+                        btnSendVerification.disabled = false;
+                    }
+                } catch (err) {
+                    printMsg("NETWORK ERROR", true);
+                    btnSendVerification.innerText = originalText;
+                    btnSendVerification.disabled = false;
+                }
+            });
+        }
+
+        // --- API 2: Register Sample ---
+        async function processTrainingSample() {
+            const username = usernameInput.value.trim();
+            const email = emailInput.value.trim();
+            const masterPw = masterPwInput.value;
+            const attemptPw = trainPwInput.value;
+
+            if (!isUsernameValid) {
+                printMsg("INVALID USERNAME", true); return;
+            }
+            if (!masterPw) {
+                printMsg("SET MASTER PASSWORD FIRST", true);
+                masterPwInput.focus(); return;
+            }
+            if (!attemptPw) return;
+            if (masterPw !== attemptPw) {
+                printMsg("PASSWORD MISMATCH", true);
+                trainPwInput.value = ''; rawKeyEvents = []; activeKeys = {}; return;
+            }
+            if (rawKeyEvents.length < 2) {
+                printMsg("INVALID TELEMETRY", true);
+                trainPwInput.value = ''; rawKeyEvents = []; activeKeys = {}; return;
+            }
+
+            printMsg("TRANSMITTING...");
+            trainPwInput.disabled = true; // Lock while sending
+
+            try {
+                const res = await fetch('/api/register_sample', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        events: rawKeyEvents
+                    })
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    printMsg("SAMPLE ACCEPTED");
+
+                    // Update progress from backend response
+                    if (data.progress) {
+                        currentProgress = data.progress.current;
+                        currentCountUI.innerText = currentProgress;
+                        targetCountUI.innerText = "/" + data.progress.target;
+
+                        if (data.progress.complete) {
+                            trainPwInput.placeholder = "ENROLLMENT COMPLETE";
+                            trainPwInput.classList.add("opacity-50", "cursor-not-allowed");
+                            printMsg("MODEL TRAINED");
+                            finalBtn.classList.remove('hidden');
+                            finalBtn.classList.add('block');
+                            return; // Don't unlock input
+                        }
+                    }
+                } else {
+                    if (data.error_code === 'EMAIL_VERIFICATION_REQUIRED' || data.error_code === 'EMAIL_NOT_VERIFIED') {
+                        printMsg("VERIFY EMAIL FIRST", true);
+                        const u = encodeURIComponent(usernameInput.value.trim());
+                        const e = encodeURIComponent(emailInput.value.trim());
+                        setTimeout(() => {
+                            window.location.href = `/verify?username=${u}${e ? `&email=${e}` : ''}`;
+                        }, 1200);
+                    } else {
+                        printMsg(data.message || "SAMPLE REJECTED", true);
+                    }
+                }
+            } catch (err) {
+                printMsg("NETWORK ERROR", true);
+            } finally {
+                // Unlock for next input unless completed
+                if (!finalBtn.classList.contains('hidden')) return;
+
+                trainPwInput.disabled = false;
+                trainPwInput.value = '';
+                rawKeyEvents = [];
+                activeKeys = {};
+                trainPwInput.focus();
+            }
+        }
+    });
+</script>
+{% endblock %}

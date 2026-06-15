@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-void">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}JANUS // Biometric Identity Systems{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=JetBrains+Mono:wght@100..800&family=Oswald:wght@300..700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (Latest Local Version) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="h-full flex flex-col bg-void text-stark font-sans cursor-crosshair selection:bg-safety selection:text-void antialiased">
+    <div class="static-noise"></div>
+
+    <!-- Navigation -->
+    {% if not hide_nav %}
+    <nav class="sticky top-0 z-50 w-full bg-void/80 backdrop-blur-md border-b border-border-dim">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center gap-3">
+                        <span class="font-brutal text-2xl font-bold tracking-widest text-white uppercase">JANUS</span>
+                        <span class="h-4 w-[1px] bg-zinc-800 hidden sm:block"></span>
+                        <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest hidden sm:block">Biometric Secure</span>
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-4 md:gap-8">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('main.home') }}" class="text-[11px] font-bold uppercase tracking-widest {% if request.endpoint == 'main.home' %}text-[#FF4500]{% else %}text-zinc-400 hover:text-white{% endif %} transition-colors px-2 py-1">Dashboard</a>
+                        <a href="{{ url_for('main.api_key_dashboard') }}" class="text-[11px] font-bold uppercase tracking-widest {% if request.endpoint == 'main.api_key_dashboard' %}text-[#FF4500]{% else %}text-zinc-400 hover:text-white{% endif %} transition-colors px-2 py-1">API Keys</a>
+                        
+                        <div class="h-6 w-[1px] bg-zinc-800 mx-2"></div>
+                        
+                        <div class="flex items-center gap-4">
+                            <span class="text-[10px] font-bold text-zinc-500 uppercase hidden lg:block">{{ current_user.username }}</span>
+                            <a href="{{ url_for('auth.logout') }}" class="px-4 py-1.5 bg-zinc-900 text-white text-[10px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors border border-zinc-700">Logout</a>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('auth.login_page') }}" class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest hover:text-white transition-colors px-3 py-2">Sign In</a>
+                        <a href="{{ url_for('auth.register_page') }}" class="px-6 py-2 bg-white text-black text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-200 transition-colors">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Content Area -->
+    <main class="flex-grow relative">
+        {% block body %}{% endblock %}
+    </main>
+
+    <!-- Global Scripts -->
+    <script nonce="{{ csp_nonce() }}">
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options = {}) {
+            if (!url.startsWith('http') || url.startsWith(window.location.origin)) {
+                options.headers = options.headers || {};
+                if (options.method && options.method.toUpperCase() !== 'GET') {
+                    options.headers['X-CSRFToken'] = csrfToken;
+                }
+            }
+            return originalFetch(url, options);
+        };
+    </script>
+
+    <!-- Confirmation Modal Component -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[100] items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeConfirmModal(false)"></div>
+        <div class="relative bg-[#050505] border border-zinc-800 p-8 max-w-md w-full shadow-2xl">
+            <h3 id="confirmTitle" class="font-sans text-xl font-bold text-white tracking-wide mb-4">Confirm Action</h3>
+            <p id="confirmMessage" class="font-sans text-zinc-300 text-sm mb-8 leading-relaxed"></p>
+            <div class="flex justify-end gap-4">
+                <button onclick="closeConfirmModal(false)" class="font-sans px-6 py-2 text-zinc-400 hover:text-white text-[12px] font-semibold tracking-wide transition-colors">Cancel</button>
+                <button id="confirmOkBtn" class="font-sans px-6 py-2 bg-[#FF4500] text-black text-[12px] font-bold tracking-wide hover:bg-opacity-90 transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 right-8 z-[100] transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toastContent" class="font-sans px-6 py-4 border bg-black shadow-2xl text-[13px] font-semibold tracking-normal"></div>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        let confirmResolve = null;
+
+        window.showConfirmModal = function(title, message, opts = {}) {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMessage').innerText = message;
+            const okBtn = document.getElementById('confirmOkBtn');
+            okBtn.innerText = opts.confirmText || 'Confirm';
+            okBtn.onclick = () => closeConfirmModal(true);
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            return new Promise((resolve) => { confirmResolve = resolve; });
+        };
+
+        function closeConfirmModal(result) {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (confirmResolve) { confirmResolve(result); confirmResolve = null; }
+        }
+
+        window.showToast = function(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const content = document.getElementById('toastContent');
+            content.innerText = message;
+            
+            content.className = 'font-sans px-6 py-4 border bg-black shadow-2xl text-[13px] font-semibold tracking-normal ' +
+                (type === 'error' ? 'border-red-500 text-red-500' :
+                 type === 'success' ? 'border-green-500 text-green-500' :
+                 'border-[#FF4500] text-[#FF4500]');
+
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 4000);
+        };
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

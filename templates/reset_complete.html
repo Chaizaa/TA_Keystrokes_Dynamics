@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% set hide_nav = True %}
+
+{% block title %}JANUS // Reset Master Password{% endblock %}
+
+{% block body %}
+<div class="font-sans antialiased selection:bg-safety selection:text-void flex flex-col min-h-screen bg-void w-full relative select-none">
+
+  <div class="blueprint-grid blueprint-grid-fixed z-0 pointer-events-none"></div>
+
+  <header class="border-b border-border-dim bg-void/80 backdrop-blur-md flex justify-between items-stretch h-16 shrink-0 z-50 sticky top-0">
+    <div class="flex items-center px-6 lg:px-8 border-r border-border-dim h-full">
+      <a href="/" class="font-brutal text-2xl font-bold tracking-widest text-stark hover:text-safety transition-colors">JANUS</a>
+    </div>
+  </header>
+
+  <main class="flex-grow relative z-10 flex items-start sm:items-center justify-center p-4 py-12">
+
+    <div class="w-full max-w-lg bg-void/90 backdrop-blur-xl border border-border-dim p-8 md:p-12 shadow-2xl relative">
+
+      <div class="mb-8 text-center">
+        <h1 id="rcTitle" class="font-sans text-3xl md:text-4xl font-bold text-stark mb-2 tracking-wide uppercase">Reset Master Password</h1>
+        <p id="rcSubtitle" class="font-sans text-sm text-muted">Set a new master password and re-enroll your biometrics.</p>
+      </div>
+
+      <div class="hidden">
+        <input id="rcUsername" type="text" readonly>
+      </div>
+
+      <form class="flex flex-col gap-5" onsubmit="event.preventDefault();">
+
+        <!-- New master password -->
+        <div>
+          <label for="rcPassword" class="block text-[10px] text-muted font-bold uppercase tracking-widest mb-2">New Master Password</label>
+          <div class="relative">
+            <input id="rcPassword" type="password" placeholder="Create a secure password"
+                   class="w-full tactical-input py-3 pl-4 pr-12 text-xs tracking-wider text-safety">
+            <button type="button" id="togglePwBtn" aria-label="Toggle password visibility"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-safety transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[10px] text-muted mt-2">This password will be used for biometric re-enrollment.</p>
+        </div>
+
+        <!-- Enrollment section -->
+        <div id="enrollmentSection" class="mt-4 pt-6 border-t border-border-dim">
+          <h3 class="text-[10px] font-bold text-muted tracking-widest uppercase mb-2">Biometric Re-enrollment</h3>
+          <p class="text-[10px] text-muted mb-4">Type your new password naturally to train the system.</p>
+
+          <div class="bg-surface border border-border-dim p-5 mb-5 flex justify-between items-center cut-tl">
+            <div>
+              <div class="text-[10px] text-muted font-bold tracking-widest uppercase">Enrollment Progress</div>
+              <div id="motivationalMsg" class="text-[10px] text-muted mt-1">Take your time, type naturally</div>
+            </div>
+            <div class="text-4xl font-brutal text-stark">
+              <span id="countDisplay">0</span><span class="text-muted text-2xl" id="targetCount">/10</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="typingField" class="w-full text-[10px] text-muted font-bold uppercase tracking-widest mb-2 flex justify-between">
+              <span>Type Password &amp; Press Enter</span>
+              <span id="status" class="text-safety"></span>
+            </label>
+            <div class="relative">
+              <input id="typingField" type="password" placeholder="Type your password here" autocomplete="off"
+                     onpaste="return false;" oncopy="return false;" oncut="return false;" ondrop="return false;"
+                     class="w-full tactical-input py-3 pl-4 pr-12 text-xs tracking-wider text-stark placeholder-muted/30">
+              <button type="button" id="toggleTypeBtn" aria-label="Toggle visibility"
+                      class="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-safety transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Success state -->
+      <div id="finishSection" class="hidden text-center py-8">
+        <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-safety/50 bg-safety/10 text-safety" aria-hidden="true">
+          <span class="text-3xl">&#10003;</span>
+        </div>
+        <h3 class="font-sans text-xl font-bold text-stark mb-2 tracking-wide uppercase">Reset Complete</h3>
+        <p class="text-sm text-muted mb-6">Your password was updated and biometrics re-enrolled.</p>
+        <a href="/login" class="inline-flex items-center justify-center px-8 py-3 bg-safety text-void text-[11px] font-bold uppercase tracking-widest hover:bg-opacity-90 transition-colors">Continue to Login</a>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce() }}">
+document.addEventListener('DOMContentLoaded', () => {
+  const TARGET_SAMPLES = 10;
+
+  document.getElementById('targetCount').textContent = '/' + TARGET_SAMPLES;
+
+  // Elements
+  const params = new URLSearchParams(window.location.search);
+  const countDisplay = document.getElementById('countDisplay');
+  const progressMsg  = document.getElementById('motivationalMsg');
+  const typingInput  = document.getElementById('typingField');
+  const mainPassInput = document.getElementById('rcPassword');
+  const usernameEl   = document.getElementById('rcUsername');
+  const statusEl     = document.getElementById('status');
+
+  // Prefill username
+  const prefillUsername = params.get('username') || "{{ username|default('') }}";
+  if (prefillUsername) usernameEl.value = prefillUsername;
+
+  // Password visibility toggles
+  function bindToggle(btnId, inputId) {
+    const btn = document.getElementById(btnId);
+    const input = document.getElementById(inputId);
+    if (btn && input) btn.addEventListener('click', () => {
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+  }
+  bindToggle('togglePwBtn', 'rcPassword');
+  bindToggle('toggleTypeBtn', 'typingField');
+
+  // Keystroke capture
+  let sampleCount = 0;
+  let rawEvents = [];
+  let activeKeys = {};
+  let isFirstKeystroke = true;
+  let passwordMismatchCount = 0;
+  let backspaceCount = 0;
+  let typingStartTime = null;
+  let inFlight = false;     // prevent double-submit
+  const NOISE_KEYS = new Set([
+    'Shift', 'Control', 'Alt', 'Meta', 'CapsLock',
+    'Tab', 'Escape', 'Insert', 'Delete',
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+    'Home', 'End', 'PageUp', 'PageDown',
+    'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12',
+  ]);
+
+  function resetRhythm() {
+    typingStartTime = null;
+    isFirstKeystroke = true;
+  }
+
+  function flashStatus(msg, color) {
+    statusEl.textContent = msg;
+    statusEl.style.color = color || '';
+    setTimeout(() => {
+      if (statusEl.textContent === msg) { statusEl.textContent = ''; statusEl.style.color = ''; }
+    }, 3000);
+  }
+
+  typingInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); return; }
+
+    if (e.key === 'Backspace') {
+      backspaceCount++;
+      if (backspaceCount > 3) {
+        e.preventDefault();
+        typingInput.value = '';
+        rawEvents = [];
+        backspaceCount = 0;
+        resetRhythm();
+        flashStatus('Too many backspaces — start again', '#FF4500');
+      }
+      return;
+    }
+
+    if (e.repeat && !NOISE_KEYS.has(e.key)) { e.preventDefault(); return; }
+    if (NOISE_KEYS.has(e.key)) return;
+
+    activeKeys[e.code] = performance.now();
+    if (isFirstKeystroke) { typingStartTime = performance.now(); isFirstKeystroke = false; }
+    rawEvents.push({ key: e.key, code: e.code, evt: 'd', t: performance.now(), isRepeat: false });
+  });
+
+  typingInput.addEventListener('keyup', (e) => {
+    if (e.code in activeKeys) delete activeKeys[e.code];
+    if (e.key === 'Enter') { handleEnter(); return; }
+    if (e.key === 'Backspace') return;
+    if (NOISE_KEYS.has(e.key)) return;
+    rawEvents.push({ key: e.key, code: e.code, evt: 'u', t: performance.now() });
+  });
+
+  typingInput.addEventListener('blur', resetRhythm);
+
+  async function handleEnter() {
+    if (inFlight) return;  // guard against double-fire
+    const newPass = mainPassInput.value || '';
+    const typedPass = typingInput.value || '';
+
+    if (!newPass) { flashStatus('Enter the new master password first', '#FFFFFF'); return; }
+    if (!rawEvents.length) { flashStatus('Type the password in this field, then press Enter', '#FFFFFF'); typingInput.focus(); return; }
+
+    if (typedPass !== newPass) {
+      passwordMismatchCount++;
+      let msg = `Password incorrect (attempt ${passwordMismatchCount})`;
+      if (passwordMismatchCount >= 3) msg += ' — check caps lock';
+      if (passwordMismatchCount >= 5) msg = 'Too many failed attempts — use the eye icon to verify';
+      typingInput.value = '';
+      rawEvents = [];
+      resetRhythm();
+      flashStatus(msg, '#ef4444');
+      return;
+    }
+
+    passwordMismatchCount = 0;
+    inFlight = true;
+    typingInput.disabled = true;
+    flashStatus('Saving sample...', '#FF4500');
+
+    try {
+      const resetToken = params.get('reset_token') || '';
+      const resp = await fetch('/api/reset_password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: usernameEl.value.trim(),
+          reset_token: resetToken,
+          events: rawEvents,
+          sample_count: sampleCount + 1,
+        }),
+      });
+      const result = await resp.json().catch(() => ({}));
+      const ok = result.status === 'success' || result.success === true;
+
+      if (ok) {
+        sampleCount++;
+        countDisplay.textContent = sampleCount;
+        const pct = Math.min(100, (sampleCount / TARGET_SAMPLES) * 100);
+        progressMsg.textContent = sampleCount < TARGET_SAMPLES
+          ? `${sampleCount}/${TARGET_SAMPLES} samples — ${TARGET_SAMPLES - sampleCount} remaining`
+          : 'Complete!';
+        typingInput.value = '';
+        rawEvents = [];
+        backspaceCount = 0;
+        resetRhythm();
+        flashStatus('Sample saved', '#FF4500');
+
+        if (sampleCount >= TARGET_SAMPLES) {
+          document.getElementById('enrollmentSection').classList.add('hidden');
+          document.getElementById('finishSection').classList.remove('hidden');
+          setTimeout(() => {
+            window.location.href = `/login?username=${encodeURIComponent(usernameEl.value.trim())}&reset=1`;
+          }, 1500);
+          return;
+        }
+      } else if (resp.status === 429) {
+        flashStatus('Rate limit hit — slow down a bit', '#ef4444');
+      } else {
+        flashStatus(result.message || 'Failed to save sample', '#ef4444');
+      }
+    } catch (e) {
+      console.error(e);
+      flashStatus('Network error', '#ef4444');
+    } finally {
+      inFlight = false;
+      typingInput.disabled = false;
+      try { typingInput.focus(); } catch (e) {}
+    }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% set hide_nav = True %}
+
+{% block title %}Terminal Console // JANUS{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block body %}
+<!-- App Container -->
+<div
+    class="font-sans antialiased selection:bg-safety selection:text-void flex flex-col min-h-screen bg-void w-full relative">
+
+    <!-- Background Elements -->
+    <div class="blueprint-grid blueprint-grid-fixed z-0 pointer-events-none"></div>
+    <canvas id="topo-bg-canvas" class="fixed inset-0 w-full h-full z-0 opacity-10 pointer-events-none"></canvas>
+
+    <!-- Tactical Header -->
+    <header
+        class="border-b border-border-dim bg-void/80 backdrop-blur-md flex justify-between items-stretch h-16 shrink-0 z-50 sticky top-0">
+        <div class="flex items-center px-6 lg:px-8 border-r border-border-dim h-full">
+            <a href="/"
+                class="font-sans text-2xl font-bold tracking-widest text-stark hover:text-safety transition-colors uppercase">JANUS</a>
+        </div>
+        <!-- Bagian kanan dikosongkan sesuai permintaan -->
+    </header>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-grow relative z-10 flex flex-col items-center p-4 md:p-8 lg:p-12">
+        <div class="w-full max-w-6xl">
+
+            <!-- Loading State -->
+            <div id="loadingSection" class="py-24 flex flex-col items-center justify-center space-y-5">
+                <div class="w-10 h-10 border-[3px] border-border-dim border-t-safety rounded-full animate-spin"></div>
+                <p class="text-muted text-[10px] font-bold uppercase tracking-widest font-sans animate-pulse">
+                    Synchronizing Data Node...</p>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <div id="mainContent" class="hidden space-y-10">
+
+                <!-- Subject Profile (moved to top) -->
+                <section class="bg-void/90 backdrop-blur-xl border border-border-dim p-8 shadow-2xl">
+                    <div class="flex items-center gap-4 mb-8">
+                        <h2 class="font-sans text-xl font-bold text-stark uppercase tracking-widest">Profile
+                        </h2>
+                        <div class="h-[1px] flex-grow bg-border-dim"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-16">
+
+                        <!-- Left Column: Username & Reset Button -->
+                        <div class="flex flex-col gap-6 border-b border-border-dim pb-4 md:border-none md:pb-0">
+                            <div class="flex justify-between items-center">
+                                <span
+                                    class="text-[10px] font-bold text-muted uppercase tracking-widest font-sans">Username</span>
+                                <span id="username" class="text-sm font-sans text-stark">---</span>
+                            </div>
+                            <!-- Tombol Reset Password -->
+                            <button id="resetBtn"
+                                class="self-start bg-surface border border-border-dim text-safety px-8 py-3 uppercase text-[10px] font-bold tracking-widest hover:border-safety transition-colors font-sans">
+                                Reset Password
+                            </button>
+                        </div>
+
+                        <!-- Right Column: Registration Date -->
+                        <div class="flex flex-col justify-start border-b border-border-dim pb-4 md:border-none md:pb-0">
+                            <div class="flex justify-between items-center">
+                                <span
+                                    class="text-[10px] font-bold text-muted uppercase tracking-widest font-sans">Registration
+                                    Date</span>
+                                <span id="createdAt" class="text-sm font-sans text-stark">---</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div
+                        class="data-card bg-void/90 backdrop-blur-xl border border-border-dim p-8 shadow-2xl flex flex-col">
+                        <div class="text-[10px] font-bold text-safety uppercase tracking-widest mb-4 font-sans">
+                            Biometric Samples</div>
+                        <div class="h-16 flex items-center">
+                            <span id="enrollmentCount"
+                                class="text-6xl font-sans font-bold text-stark leading-none">0</span>
+                        </div>
+                        <div class="mt-auto pt-6 text-[9px] text-muted uppercase font-bold tracking-widest font-sans">
+                            Enrolled Patterns</div>
+                    </div>
+                    <div
+                        class="data-card bg-void/90 backdrop-blur-xl border border-border-dim p-8 shadow-2xl flex flex-col">
+                        <div class="text-[10px] font-bold text-safety uppercase tracking-widest mb-4 font-sans">API
+                            Count</div>
+                        <div class="h-16 flex items-center">
+                            <span id="apiKeyCount" class="text-6xl font-sans font-bold text-stark leading-none">0</span>
+                        </div>
+                        <div class="mt-auto pt-6 text-[9px] text-muted uppercase font-bold tracking-widest font-sans">
+                            Active Keys</div>
+                    </div>
+
+                    <!-- KOTAK BARU: EMAIL STATUS -->
+                    <div
+                        class="data-card bg-void/90 backdrop-blur-xl border border-border-dim p-8 shadow-2xl flex flex-col">
+                        <div class="text-[10px] font-bold text-safety uppercase tracking-widest mb-4 font-sans">Email
+                            Status</div>
+                        <div class="h-16 flex items-center">
+                            <span id="emailStatusCard"
+                                class="text-4xl font-sans font-bold text-stark uppercase leading-none">Validating</span>
+                        </div>
+                        <div class="mt-auto pt-6 text-[9px] text-muted uppercase font-bold tracking-widest font-sans">
+                            Verification</div>
+                    </div>
+                </div>
+
+                <!-- API INTEGRATION KEYS: CREATE FORM -->
+                <section class="bg-void/90 backdrop-blur-xl border border-border-dim p-8 shadow-2xl mt-8">
+                    <div class="flex items-center gap-4 mb-8">
+                        <h2 class="font-sans text-xl font-bold text-stark uppercase tracking-widest">API Integration
+                            Keys</h2>
+                        <div class="h-[1px] flex-grow bg-border-dim"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-300 uppercase tracking-widest font-semibold font-sans mb-8">
+                        Generate API keys for partner website integration. <span
+                            class="text-[10px] text-safety tracking-widest font-bold font-sans mb-8">A
+                            new key
+                            is shown only once.</span>
+                    </p>
+
+                    <form id="apiKeyForm" class="space-y-6" onsubmit="event.preventDefault();">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label
+                                    class="block text-[10px] text-gray-300 uppercase tracking-widest mb-2 font-sans">Partner
+                                    Name *</label>
+                                <input type="text" id="partnerName" required
+                                    class="w-full bg-surface border border-border-dim py-3 px-4 text-xs text-stark focus:border-safety focus:ring-1 focus:ring-safety outline-none transition-all placeholder-muted/30"
+                                    placeholder="Example: Partner A">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[10px] text-gray-300 font-bold uppercase tracking-widest mb-2 font-sans">Rate
+                                    Limit / Hour</label>
+                                <input type="number" id="apiRateLimit" value="100"
+                                    class="w-full bg-surface border border-border-dim py-3 px-4 text-xs text-stark focus:border-safety focus:ring-1 focus:ring-safety outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label
+                                class="block text-[10px] text-gray-300 font-bold uppercase tracking-widest mb-2 font-sans">Description</label>
+                            <input type="text" id="apiDescription"
+                                class="w-full bg-surface border border-border-dim py-3 px-4 text-xs text-stark focus:border-safety focus:ring-1 focus:ring-safety outline-none transition-all placeholder-muted/30"
+                                placeholder="Optional note for this key">
+                        </div>
+
+                        <div>
+                            <label
+                                class="block text-[10px] text-gray-300 font-bold uppercase tracking-widest mb-2 font-sans">Allowed
+                                Origins (Comma Separated)</label>
+                            <input type="text" id="allowedOrigins"
+                                class="w-full bg-surface border border-border-dim py-3 px-4 text-xs text-stark focus:border-safety focus:ring-1 focus:ring-safety outline-none transition-all placeholder-muted/30"
+                                placeholder="partner-a.com, app.partner-a.com">
+                        </div>
+
+                        <div class="w-full md:w-1/2 md:pr-3">
+                            <label
+                                class="block text-[10px] text-gray-300 font-bold uppercase tracking-widest mb-2 font-sans">Expires
+                                In (Days)</label>
+                            <input type="number" id="expiresIn"
+                                class="w-full bg-surface border border-border-dim py-3 px-4 text-xs text-stark focus:border-safety focus:ring-1 focus:ring-safety outline-none transition-all placeholder-muted/30"
+                                placeholder="Optional">
+                        </div>
+
+                        <button type="submit" id="generateApiKeyBtn"
+                            class="bg-safety text-void font-bold text-[11px] uppercase tracking-widest py-4 px-8 hover:bg-opacity-90 transition-colors font-sans w-full md:w-auto">
+                            Generate API Key
+                        </button>
+                    </form>
+
+                    <!-- Alert Box: Ditampilkan via JS saat key baru terbuat -->
+                    <div id="newKeyAlert" class="hidden mt-8 bg-alert-bg border border-alert-border p-6">
+                        <h3 class="text-safety font-bold uppercase tracking-widest mb-2 text-sm font-sans">
+                            ATTENTION: NEW KEY GENERATED
+                        </h3>
+                        <p class="text-muted text-[10px] uppercase tracking-widest mb-4 font-sans">
+                            Please copy this key immediately. It will not be shown again.
+                        </p>
+                        <div class="flex flex-col sm:flex-row items-stretch gap-4">
+                            <code id="newKeyValue"
+                                class="flex-grow bg-void border border-border-dim p-4 text-stark text-sm break-all"></code>
+
+                            <button onclick="copyNewKey(this)"
+                                class="bg-surface border border-border-dim text-stark px-8 py-4 uppercase text-[10px] font-bold tracking-widest hover:text-safety hover:border-safety transition-colors">
+                                COPY
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="apiKeysList" class="space-y-4">
+                        <!-- Empty State: Ditampilkan kalau belum ada API Key -->
+                        <div class="border border-border-dim bg-surface p-8 text-center">
+                            <p class="text-[10px] text-gray-300 uppercase tracking-widest font-sans">
+                                No API keys generated yet.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                <!-- Tombol Logout Paling Bawah -->
+                <div class="pt-4 pb-8 flex justify-center">
+                    <button onclick="logout()"
+                        class="w-full md:w-auto bg-safety text-void font-bold text-[11px] uppercase tracking-widest py-4 px-16 hover:bg-opacity-90 transition-colors font-sans">
+                        LOGOUT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard_service.js') }}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- 1. Topographical Canvas (Mouse Reaction) ---
+        const topoBgCanvas = document.getElementById('topo-bg-canvas');
+        if (topoBgCanvas) {
+            const topoBgCtx = topoBgCanvas.getContext('2d');
+            let tWidth, tHeight;
+            let tMouse = { x: -1000, y: -1000 };
+
+            function initTopoBg() {
+                tWidth = topoBgCanvas.width = window.innerWidth;
+                tHeight = topoBgCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', initTopoBg);
+            window.addEventListener('mousemove', (e) => {
+                tMouse.x = e.clientX;
+                tMouse.y = e.clientY;
+            });
+
+            const gridSpacing = 40;
+            function animateTopoBg() {
+                if (!tWidth || !tHeight) { requestAnimationFrame(animateTopoBg); return; }
+                topoBgCtx.clearRect(0, 0, tWidth, tHeight);
+                const cols = Math.floor(tWidth / gridSpacing) + 2;
+                const rows = Math.floor(tHeight / gridSpacing) + 2;
+                const points = [];
+
+                for (let i = 0; i < cols; i++) {
+                    points[i] = [];
+                    for (let j = 0; j < rows; j++) {
+                        let bx = i * gridSpacing, by = j * gridSpacing;
+                        let dx = tMouse.x - bx, dy = tMouse.y - by;
+                        let dist = Math.sqrt(dx * dx + dy * dy);
+                        let radius = 250, active = dist < radius;
+                        let elevation = active ? Math.exp(-(dist * dist) / (radius * radius * 0.5)) * 50 : 0;
+                        points[i][j] = { x: bx, y: by - elevation, dist: dist, active: active };
+                    }
+                }
+
+                topoBgCtx.lineWidth = 1;
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        let p = points[i][j];
+                        if (p.active) {
+                            topoBgCtx.beginPath();
+                            if (i < cols - 1 && points[i + 1][j].active) { topoBgCtx.moveTo(p.x, p.y); topoBgCtx.lineTo(points[i + 1][j].x, points[i + 1][j].y); }
+                            if (j < rows - 1 && points[i][j + 1].active) { topoBgCtx.moveTo(p.x, p.y); topoBgCtx.lineTo(points[i][j + 1].x, points[i][j + 1].y); }
+                            topoBgCtx.strokeStyle = `rgba(255, 69, 0, ${0.4 * (1 - p.dist / 250)})`;
+                            topoBgCtx.stroke();
+                        }
+                    }
+                }
+
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        let p = points[i][j];
+                        topoBgCtx.beginPath();
+                        topoBgCtx.arc(p.x, p.y, p.active ? 2 : 1, 0, Math.PI * 2);
+                        topoBgCtx.fillStyle = p.active ? `rgba(255, 69, 0, ${Math.max(0.2, 1 - p.dist / 250)})` : 'rgba(255, 255, 255, 0.03)';
+                        topoBgCtx.fill();
+                    }
+                }
+                requestAnimationFrame(animateTopoBg);
+            }
+            initTopoBg(); animateTopoBg();
+        }
+
+        window.dashboard = new DashboardService();
+
+        // --- 2. Dashboard Data Loading (Fetch Otomatis) ---
+        fetch('/api/user/info')
+            .then(res => res.json())
+            .then(data => {
+                // Masukin data identitas ke UI
+                document.getElementById('username').innerText = data.username || '---';
+
+                // Format tanggal kalau ada
+                if (data.created_at) {
+                    const d = new Date(data.created_at);
+                    document.getElementById('createdAt').innerText = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                }
+
+                // Update Kotak Angka
+                document.getElementById('enrollmentCount').innerText = data.enrollment_count || 0;
+                document.getElementById('apiKeyCount').innerText = data.api_key_count || 0;
+
+                // Update KOTAK EMAIL STATUS (Menggantikan kotak password sebelumnya)
+                const emailCard = document.getElementById('emailStatusCard');
+                if (data.email_verified) {
+                    emailCard.innerText = 'VERIFIED';
+                    emailCard.classList.remove('text-stark', 'text-safety');
+                    emailCard.classList.add('text-green-500');
+                } else {
+                    emailCard.innerText = 'PENDING';
+                    emailCard.classList.remove('text-stark', 'text-green-500');
+                    emailCard.classList.add('text-safety');
+                }
+
+                // Matiin loading, tampilin konten utama
+                document.getElementById('loadingSection').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+            })
+            .catch(err => {
+                console.error('Data Sync Error:', err);
+                document.getElementById('loadingSection').innerHTML = '<p class="text-safety font-sans text-xs uppercase tracking-widest">ERROR: NODE SYNC FAILED</p>';
+            });
+    });
+
+    function copyNewKey(btn) {
+        // Ambil teks dari kotak key
+        const keyText = document.getElementById('newKeyValue').textContent;
+        if (!keyText) {
+            window.showToast && window.showToast('No key to copy', 'error');
+            return;
+        }
+
+        // Capture button reference DI LUAR async callback (event.target tidak
+        // tersedia di dalam .then() pada konteks asinkron modern browsers).
+        const originalText = btn.innerText;
+        const restoreButton = () => {
+            btn.innerText = originalText;
+            btn.classList.remove('text-green-500', 'border-green-500');
+        };
+        const markCopied = () => {
+            btn.innerText = 'COPIED!';
+            btn.classList.add('text-green-500', 'border-green-500');
+            setTimeout(restoreButton, 2000);
+        };
+
+        // Coba modern Clipboard API (butuh secure context: HTTPS atau localhost)
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(keyText).then(markCopied).catch(() => {
+                fallbackCopy(keyText, markCopied);
+            });
+        } else {
+            // Fallback untuk HTTP atau browser tanpa Clipboard API
+            fallbackCopy(keyText, markCopied);
+        }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'absolute';
+        tmp.style.left = '-9999px';
+        document.body.appendChild(tmp);
+        tmp.select();
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (err) {
+            ok = false;
+        }
+        document.body.removeChild(tmp);
+        if (ok) {
+            onSuccess();
+        } else {
+            window.showToast && window.showToast('Copy failed — select the key and press Ctrl+C manually', 'error');
+        }
+    }
+
+    async function logout() {
+        const ok = await window.showConfirmModal(
+            'Logout',
+            'Are you sure you want to log out of your session?',
+            { confirmText: 'Yes, logout', cancelText: 'Cancel' }
+        );
+        if (!ok) return;
+        window.location.href = "{{ url_for('auth.logout') }}";
+    }
+</script>
+{% endblock %}

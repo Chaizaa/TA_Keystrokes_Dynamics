@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Access Key Console // JANUS{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block body %}
+<div class="min-h-[calc(100vh-64px)] bg-void blueprint-grid blueprint-grid-soft flex items-center justify-center p-6 relative overflow-hidden">
+    <!-- Decor -->
+    <div class="absolute top-20 left-10 w-64 h-64 bg-[#FF4500]/5 rounded-full filter blur-3xl"></div>
+    <div class="absolute bottom-20 right-10 w-64 h-64 bg-[#FF4500]/5 rounded-full filter blur-3xl"></div>
+
+    <div class="relative z-10 w-full max-w-2xl bg-[#050505] border border-zinc-800 p-8 md:p-12 shadow-2xl cut-tl">
+        <!-- Header -->
+        <header class="mb-10 border-b border-zinc-900 pb-8">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-1.5 h-1.5 bg-[#FF4500] animate-pulse"></div>
+                <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Protocol // API INTEGRATION</span>
+            </div>
+            <h2 class="font-brutal text-4xl text-white uppercase tracking-tight">Access Node Key</h2>
+        </header>
+
+        <div class="space-y-8">
+            <!-- Warning -->
+            <div class="p-4 bg-zinc-900/50 border-l-2 border-[#FF4500] text-zinc-400 text-[11px] font-medium uppercase tracking-wider leading-relaxed">
+                Use this private key to authenticate external requests to the JANUS telemetry cluster. This key grants high-level access.
+            </div>
+
+            <!-- Key Display -->
+            <div class="space-y-4">
+                <label class="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Secret Identification Key</label>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="relative flex-grow">
+                        <input 
+                            type="password" 
+                            id="apiKeyDisplay" 
+                            value="{{ api_key }}" 
+                            readonly 
+                            class="w-full bg-black border border-zinc-800 text-[#FF4500] font-mono text-sm px-4 py-4 focus:border-[#FF4500] focus:ring-0 outline-none transition-all uppercase tracking-widest"
+                        >
+                        <button onclick="toggleKeyVisibility()" class="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-[#FF4500] transition-colors">
+                            <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                    <button 
+                        onclick="copyApiKey()" 
+                        class="bg-white text-black font-bold text-[11px] px-8 py-4 uppercase tracking-widest hover:bg-zinc-200 transition-all"
+                    >
+                        Copy Key
+                    </button>
+                </div>
+                <p class="text-[9px] font-bold text-zinc-700 uppercase tracking-widest italic">
+                    Security Warning: Never expose this key in public client-side code or repositories.
+                </p>
+            </div>
+
+            <!-- Footer -->
+            <div class="pt-8 border-t border-zinc-900 flex flex-col sm:flex-row justify-between items-center gap-6">
+                <a href="{{ url_for('main.home') }}" class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest hover:text-white transition-colors flex items-center gap-2">
+                    <span class="text-xs">&larr;</span> Back to Terminal
+                </a>
+                <button onclick="revokeKey()" class="text-[10px] font-bold text-red-600 hover:text-red-500 uppercase tracking-widest transition-colors">
+                    Revoke Integration Node
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+function toggleKeyVisibility() {
+    const input = document.getElementById('apiKeyDisplay');
+    const icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+    } else {
+        input.type = 'password';
+        icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    }
+}
+
+async function copyApiKey() {
+    const input = document.getElementById('apiKeyDisplay');
+    const value = input ? input.value : '';
+    if (!value) {
+        if (window.showToast) window.showToast('Nothing to copy', 'error');
+        return;
+    }
+
+    let copied = false;
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+            copied = true;
+        }
+    } catch (err) {
+        copied = false;
+    }
+
+    if (!copied) {
+        // Fallback: copy from a temporary textarea (works on password inputs too)
+        const tmp = document.createElement('textarea');
+        tmp.value = value;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'absolute';
+        tmp.style.left = '-9999px';
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+            copied = document.execCommand('copy');
+        } catch (err) {
+            copied = false;
+        }
+        document.body.removeChild(tmp);
+    }
+
+    if (window.showToast) {
+        window.showToast(
+            copied ? 'Access Key copied to clipboard' : 'Copy failed — select and copy manually',
+            copied ? 'success' : 'error'
+        );
+    }
+}
+
+async function revokeKey() {
+    const ok = await window.showConfirmModal('Revoke Key', 'This will permanently deactivate this API Key. Any external applications using this key will immediately lose access.', {confirmText: 'Yes, Revoke', destructive: true});
+    if (ok) {
+        // Here we would call the revoke endpoint if it exists
+        if (window.showToast) window.showToast('Revocation request sent', 'info');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+{% set hide_nav = True %}
+
+{% block title %}JANUS // System Login{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block body %}
+<div
+    class="font-sans antialiased selection:bg-safety selection:text-void flex flex-col min-h-screen bg-void w-full relative select-none">
+
+    <!-- Background Elements -->
+    <div class="blueprint-grid blueprint-grid-fixed z-0 pointer-events-none"></div>
+
+    <!-- Topographical Grid (Mouse React) - Opacity dikembalikan agar terlihat jelas -->
+    <canvas id="topo-bg-canvas" class="fixed inset-0 w-full h-full z-0 opacity-60 pointer-events-none"></canvas>
+
+    <!-- Tactical Header -->
+    <header
+        class="border-b border-border-dim bg-void/80 backdrop-blur-md flex justify-between items-stretch h-16 shrink-0 z-50 sticky top-0">
+        <div class="flex items-center px-6 lg:px-8 border-r border-border-dim h-full">
+            <a href="/"
+                class="font-brutal text-2xl font-bold tracking-widest text-stark hover:text-safety transition-colors">JANUS</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow relative z-10 flex items-start sm:items-center justify-center p-4 py-12">
+
+        <!-- Centered Login Card -->
+        <div
+            class="w-full max-w-lg bg-void/90 backdrop-blur-xl border border-border-dim p-8 md:p-12 shadow-2xl relative">
+
+            <div class="mb-8 text-center">
+                <h1 class="font-sans text-4xl md:text-5xl font-bold text-stark mb-2 tracking-wide uppercase">
+                    Login
+                </h1>
+            </div>
+
+            <!-- Redirect to Register -->
+            <div class="mb-10 text-center">
+                <p class="font-sans text-sm text-muted">
+                    New user? <a href="/register" class="text-safety font-bold hover:underline">Create an account</a>
+                </p>
+            </div>
+
+            <form id="login-form" class="flex flex-col gap-5" onsubmit="event.preventDefault();">
+
+                <!-- Username -->
+                <div>
+                    <label
+                        class="w-full text-[10px] text-muted font-bold uppercase tracking-widest mb-2 flex justify-between">
+                        <span>Username or Email</span>
+                    </label>
+                    <input type="text" id="login-username"
+                        class="w-full tactical-input py-3 px-4 text-xs tracking-wider" autocomplete="off"
+                        spellcheck="false" placeholder="Enter Identifier">
+
+                    <!-- Checking Status Box (Appears on blur) -->
+                    <div id="username-status-box" class="hidden  p-3 text-xs text-safety mt-2 tracking-wide">
+                        Checking...
+                    </div>
+                </div>
+
+                <!-- Password with Biometrics -->
+                <div>
+                    <label
+                        class="w-full text-[10px] text-muted font-bold uppercase tracking-widest mb-2 flex justify-between">
+                        <span>Password</span>
+                        <span id="sys-message" class="text-safety"></span>
+                    </label>
+                    <div class="relative w-full">
+                        <input type="password" id="login-password"
+                            class="w-full tactical-input py-3 pl-4 pr-12 text-xs tracking-wider text-stark"
+                            autocomplete="off" placeholder="••••••••" onpaste="return false;" oncopy="return false;"
+                            oncut="return false;" ondrop="return false;">
+
+                        <!-- Toggle Password Visibility -->
+                        <button type="button" id="toggle-pwd"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-safety transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-[9px] text-muted mt-2 uppercase tracking-widest">Type rhythmically to verify your
+                        biometric signature.</p>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-login"
+                    class="w-full bg-safety text-void font-bold text-[11px] uppercase tracking-widest py-4 hover:bg-opacity-90 transition-colors mt-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Login
+                </button>
+
+            </form>
+        </div>
+    </main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- 1. Topographical Canvas (Mouse Reaction) ---
+        const topoBgCanvas = document.getElementById('topo-bg-canvas');
+        if (topoBgCanvas) {
+            const topoBgCtx = topoBgCanvas.getContext('2d');
+            let tWidth, tHeight;
+            let tMouse = { x: -1000, y: -1000 };
+
+            function initTopoBg() {
+                tWidth = topoBgCanvas.width = window.innerWidth;
+                tHeight = topoBgCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', initTopoBg);
+
+            // Track mouse globally
+            window.addEventListener('mousemove', (e) => {
+                tMouse.x = e.clientX;
+                tMouse.y = e.clientY;
+            });
+
+            const gridSpacing = 40;
+            function animateTopoBg() {
+                if (!tWidth || !tHeight) { requestAnimationFrame(animateTopoBg); return; }
+                topoBgCtx.clearRect(0, 0, tWidth, tHeight);
+                const cols = Math.floor(tWidth / gridSpacing) + 2;
+                const rows = Math.floor(tHeight / gridSpacing) + 2;
+                const points = [];
+
+                for (let i = 0; i < cols; i++) {
+                    points[i] = [];
+                    for (let j = 0; j < rows; j++) {
+                        let bx = i * gridSpacing, by = j * gridSpacing;
+                        let dx = tMouse.x - bx, dy = tMouse.y - by;
+                        let dist = Math.sqrt(dx * dx + dy * dy);
+                        let radius = 250, active = dist < radius;
+                        let elevation = active ? Math.exp(-(dist * dist) / (radius * radius * 0.5)) * 50 : 0;
+                        points[i][j] = { x: bx, y: by - elevation, dist: dist, active: active };
+                    }
+                }
+
+                topoBgCtx.lineWidth = 1;
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        let p = points[i][j];
+                        if (p.active) {
+                            topoBgCtx.beginPath();
+                            if (i < cols - 1 && points[i + 1][j].active) { topoBgCtx.moveTo(p.x, p.y); topoBgCtx.lineTo(points[i + 1][j].x, points[i + 1][j].y); }
+                            if (j < rows - 1 && points[i][j + 1].active) { topoBgCtx.moveTo(p.x, p.y); topoBgCtx.lineTo(points[i][j + 1].x, points[i][j + 1].y); }
+                            topoBgCtx.strokeStyle = `rgba(255, 69, 0, ${0.4 * (1 - p.dist / 250)})`;
+                            topoBgCtx.stroke();
+                        }
+                    }
+                }
+
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        let p = points[i][j];
+                        topoBgCtx.beginPath();
+                        topoBgCtx.arc(p.x, p.y, p.active ? 2 : 1, 0, Math.PI * 2);
+                        topoBgCtx.fillStyle = p.active ? `rgba(255, 69, 0, ${Math.max(0.2, 1 - p.dist / 250)})` : 'rgba(255, 255, 255, 0.03)';
+                        topoBgCtx.fill();
+                    }
+                }
+                requestAnimationFrame(animateTopoBg);
+            }
+            initTopoBg(); animateTopoBg();
+        }
+
+        // --- 2. Login Logic & Biometric Keystroke Harvesting ---
+        const usernameInput = document.getElementById('login-username');
+        const pwdInput = document.getElementById('login-password');
+        const statusBox = document.getElementById('username-status-box');
+        const sysMsg = document.getElementById('sys-message');
+        const loginBtn = document.getElementById('btn-login');
+        const togglePwd = document.getElementById('toggle-pwd');
+
+        let rawKeyEvents = [];
+        let activeKeys = {};
+
+        function printMsg(msg, isError = true) {
+            sysMsg.innerText = msg;
+            sysMsg.className = isError ? "text-safety" : "text-[#FFFFFF]";
+            setTimeout(() => { if (sysMsg.innerText === msg) sysMsg.innerText = ""; }, 4000);
+        }
+
+        // Toggle Password Visibility
+        togglePwd.addEventListener('click', () => {
+            const type = pwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            pwdInput.setAttribute('type', type);
+        });
+
+        // Check Username on Blur
+        usernameInput.addEventListener('blur', async () => {
+            const username = usernameInput.value.trim();
+            if (username.length < 3) return;
+
+            statusBox.classList.remove('hidden');
+            statusBox.innerText = "Checking...";
+            statusBox.className = " p-3 text-xs text-muted mt-2 tracking-wide";
+
+            try {
+                const res = await fetch('/api/check_username', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, mode: 'login' })
+                });
+                const data = await res.json();
+
+                if (data.can_login) {
+                    statusBox.innerText = "Operator Verified. Proceed with password.";
+                    statusBox.className = " p-3 text-xs text-stark mt-2 tracking-wide";
+                } else if (data.exists && !data.can_login) {
+                    statusBox.innerText = `Enrollment Incomplete (${data.enrollment_count}/10).`;
+                    statusBox.className = " p-3 text-xs text-safety mt-2 tracking-wide";
+                } else {
+                    statusBox.innerText = "Operator Not Found.";
+                    statusBox.className = " p-3 text-xs text-safety mt-2 tracking-wide";
+                }
+            } catch (err) {
+                statusBox.innerText = "System Error Check";
+                statusBox.className = " p-3 text-xs text-safety mt-2 tracking-wide";
+            }
+        });
+
+        // Keystroke Capture
+        pwdInput.addEventListener('keydown', (e) => {
+            if (e.repeat) return; // Prevent Auto-Repeat keys ruining telemetry
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performLogin();
+                return;
+            }
+
+            rawKeyEvents.push({
+                key: e.key,
+                code: e.code,
+                evt: 'd',
+                t: performance.now(),
+                isRepeat: false
+            });
+
+            if (!activeKeys[e.key]) activeKeys[e.key] = Date.now();
+        });
+
+        pwdInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') return;
+
+            rawKeyEvents.push({
+                key: e.key,
+                code: e.code,
+                evt: 'u',
+                t: performance.now()
+            });
+
+            if (activeKeys[e.key]) {
+                delete activeKeys[e.key];
+            }
+        });
+
+        pwdInput.addEventListener('input', () => {
+            if (pwdInput.value === '') {
+                rawKeyEvents = [];
+                activeKeys = {};
+            }
+        });
+
+        // Submit Login Sample
+        loginBtn.addEventListener('click', performLogin);
+
+        async function performLogin() {
+            const username = usernameInput.value.trim();
+            const pwd = pwdInput.value;
+
+            if (!username) { usernameInput.focus(); return; }
+            if (!pwd) { pwdInput.focus(); return; }
+            if (rawKeyEvents.length < 2) {
+                printMsg("INVALID TELEMETRY. TYPE NORMALLY.");
+                pwdInput.value = ''; rawKeyEvents = []; activeKeys = {};
+                return;
+            }
+
+            loginBtn.innerText = "AUTHENTICATING...";
+            loginBtn.disabled = true;
+
+            try {
+                // Replay defense: fetch a fresh single-use nonce bound to this
+                // username. /api/login consumes it; a captured payload cannot
+                // be replayed because the nonce is already gone.
+                const challengeRes = await fetch('/api/login_challenge', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username })
+                });
+                const challengeData = await challengeRes.json().catch(() => ({}));
+                if (!challengeRes.ok || !challengeData.nonce) {
+                    printMsg("COULD NOT START LOGIN. TRY AGAIN.", true);
+                    loginBtn.innerText = "LOGIN";
+                    loginBtn.disabled = false;
+                    return;
+                }
+
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: username,
+                        events: rawKeyEvents,
+                        nonce: challengeData.nonce
+                    })
+                });
+                const data = await res.json();
+
+                if (res.status === 200 && data.success) {
+                    loginBtn.innerText = "ACCESS GRANTED";
+                    loginBtn.className = "w-full bg-stark text-void font-bold text-[11px] uppercase tracking-widest py-4 mt-2";
+
+                    // Handle 2FA redirect or normal login redirect
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/';
+                    }, 500);
+                } else {
+                    // Extracting ML Verification Rejection or Auth Rejection
+                    printMsg(data.message || "AUTHENTICATION FAILED", true);
+                    pwdInput.value = '';
+                    rawKeyEvents = [];
+                    activeKeys = {};
+
+                    loginBtn.innerText = "LOGIN";
+                    loginBtn.disabled = false;
+                }
+            } catch (err) {
+                printMsg("NETWORK ERROR", true);
+                loginBtn.innerText = "LOGIN";
+                loginBtn.disabled = false;
+            }
+        }
+    });
+</script>
+{% endblock %}

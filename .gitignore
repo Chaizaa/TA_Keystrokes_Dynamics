@@ -1,0 +1,177 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+.venv/
+ENV/
+env/
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Database
+data/*.db
+*.db
+*.sqlite
+*.sqlite3
+data/*.db-journal
+
+# Data files
+data/*.csv
+data/*.log
+data/*.pid
+data/*.db
+
+# Logs
+*.log
+logs/
+data/logs/
+
+# Test artifacts
+tests/__pycache__/
+tests/.pytest_cache/
+.pytest_cache/
+
+# Backups
+backups/*
+!backups/archived/
+!backups/archived/**
+# Ignore runtime/data artifacts inside archived backups
+backups/archived/*.db
+backups/archived/*.csv
+backups/archived/*.pid
+backups/archived/*.html
+backups/archived/*.bak
+
+# Scripts temp files
+scripts/__pycache__/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask
+instance/
+.webassets-cache
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Backup
+*.bak
+backup/
+
+# Local artifacts we want archived but not tracked in root
+tmp_register.html
+server.pid
+.tmp_*.py
+
+# Local admin scripts (contain secrets, never push)
+download_db.ps1
+
+#image
+*.png
+*.jpg
+
+#serena
+.serena
+
+# Local ML experiment artifacts (generated locally)
+ml/models_v2/
+ml/result_v2/
+ml/dataset_railway_*.csv
+biometric_auth_railway_*.db
+ml/svm/models/*
+!ml/svm/models/.gitkeep
+ml/svm/result/*
+!ml/svm/result/.gitkeep
+
+# Local ad-hoc research scripts (do not track)
+scripts/_fix_paper.py
+scripts/query_db_stats.py
+scripts/run_ml_local.py
+scripts/show_metrics.py
+scripts/update_paper.py
+
+# Research paper drafts and generated docs (not for version control)
+docs/
+docs/RESEARCH_PAPER*.md
+docs/RESEARCH_PAPER*.docx
+docs/~$*.docx
+papers/
+papers/drafts/from_docs/
+scripts/md_to_docx.py
+
+# Local template artifacts
+templates/_archive/
+templates/tmp_register.html
+
+
+# Microsoft Office temp/lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# Local AI/copilot memory artifacts (workspace-specific)
+memories/
+
+# Local Copilot/agent customization files
+.github/
+
+# Generated catalog artifact
+docs/python_function_catalog.md
+
+# Node & Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.parcel-cache/
+dist/
+build/
+
+# Local utility/migration scripts (one-off, contain local credentials)
+migrate_db.py
+merge_railway_to_pg.py
+inspect_railway_db.py
+migration_out.txt
+fix_extras.py
+fix_style.py
+
+ENDPOINT_analysis.md
+
+.claude/
+CLAUDE.md

@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% set hide_nav = True %}
+
+{% block title %}JANUS // Biometric Identity Systems{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block body %}
+<div
+    class="font-sans antialiased selection:bg-safety selection:text-void flex flex-col h-full bg-void w-full cursor-crosshair overflow-hidden">
+
+    <!-- Tactical Header Navigation -->
+    <header class="border-b border-border-dim bg-void flex justify-between items-stretch h-16 shrink-0 relative z-50">
+
+        <!-- Header Left Section -->
+        <div class="flex items-stretch h-full">
+            <!-- Logo -->
+            <div class="flex items-center px-6 lg:px-8 border-r border-border-dim h-full">
+                <span class="font-brutal text-2xl font-bold tracking-widest text-stark">JANUS</span>
+            </div>
+        </div>
+
+        <!-- Header Right Section -->
+        <div class="flex items-stretch font-sans h-full">
+            <a href="/register"
+                class="px-6 md:px-8 flex items-center text-[11px] font-bold text-stark bg-void hover:text-safety border-l border-border-dim uppercase tracking-widest transition-colors h-full">
+                Register
+            </a>
+            <a href="/login"
+                class="px-6 md:px-8 flex items-center text-[11px] font-bold text-void bg-safety hover:bg-opacity-90 uppercase tracking-widest transition-colors h-full">
+                Login
+            </a>
+        </div>
+    </header>
+
+    <!-- Middle App Shell Area (Sidebars + Main Content) -->
+    <div class="flex-grow flex relative w-full overflow-hidden">
+
+        <!-- Main Content Area -->
+        <div class="flex-grow flex flex-col relative z-10 overflow-hidden">
+
+            <!-- Hero Split Canvas -->
+            <main class="flex-grow flex flex-col xl:flex-row overflow-hidden">
+
+                <!-- Left: Typography & Actions with Topographical Scanner -->
+                <div id="hero-left-col"
+                    class="w-full xl:w-5/12 bg-void border-r border-border-dim flex flex-col relative z-10 overflow-hidden">
+
+                    <!-- TOPOGRAPHICAL SCANNER CANVAS -->
+                    <canvas id="topo-bg-canvas"
+                        class="absolute inset-0 w-full h-full z-0 pointer-events-none opacity-80"></canvas>
+
+                    <!-- Content layer -->
+                    <div class="flex-grow p-8 md:p-12 lg:p-16 flex flex-col justify-center relative z-10">
+                        <h1 class="font-brutal text-6xl md:text-8xl leading-[0.85] uppercase mb-8 mt-12 tracking-tight">
+                            <span class="block text-stark">JANUS</span>
+                        </h1>
+
+                        <p
+                            class="text-xs md:text-sm text-muted leading-relaxed max-w-md font-bold mb-12 uppercase tracking-wider">
+                            JANUS as Web Based Biometric Authentication System using Keystroke Dynamics with Support
+                            Vector Machine Algorithm.
+                        </p>
+
+                        <div class="flex flex-col gap-4 font-sans">
+                            <div class="relative w-full max-w-md">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-safety font-bold">></span>
+                                <input type="text" id="keystroke-demo-input"
+                                    class="w-full bg-void border border-border-dim focus:border-safety focus:ring-0 focus:outline-none text-safety font-sans py-4 pl-8 pr-4 transition-colors uppercase tracking-widest placeholder-muted"
+                                    placeholder="TYPE HERE TO GENERATE TELEMETRY" autocomplete="off" spellcheck="false">
+                            </div>
+                            <div
+                                class="text-[10px] text-muted uppercase tracking-widest flex items-center mt-2 font-bold">
+                                <div class="w-1.5 h-1.5 bg-safety rounded-full mr-3 animate-pulse"></div>
+                                AWAITING KEYSTROKE INPUT
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Canvas & Data Stream -->
+                <div class="w-full xl:w-7/12 relative bg-void blueprint-grid blueprint-grid-strong flex flex-col overflow-hidden">
+
+                    <!-- Floating Top Title -->
+                    <div
+                        class="absolute top-8 left-1/2 -translate-x-1/2 text-[10px] font-bold text-muted uppercase tracking-[0.2em] z-10 font-sans pointer-events-none">
+                        Dwell & Flight Time
+                    </div>
+
+                    <!-- Canvas Container -->
+                    <div class="flex-grow relative overflow-hidden" id="canvas-container">
+                        <canvas id="topo-scanner" class="absolute inset-0 w-full h-full"></canvas>
+                    </div>
+
+                    <!-- Live Telemetry Box -->
+                    <div
+                        class="absolute bottom-8 right-8 bg-void border border-border-dim p-6 min-w-[220px] cut-tl z-20 shadow-2xl font-sans">
+                        <div class="reticle reticle-tl"></div>
+                        <div
+                            class="text-[10px] text-safety font-bold uppercase tracking-widest mb-4 border-b border-border-dim pb-3">
+                            Live Telemetry
+                        </div>
+                        <div class="space-y-3 text-[11px]">
+                            <div class="flex justify-between items-center gap-8">
+                                <span class="text-muted font-bold">KEYS LOGGED</span>
+                                <span class="font-bold text-stark" id="stat-keys">0</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-8">
+                                <span class="text-muted font-bold">AVG DWELL</span>
+                                <span class="font-bold text-stark" id="stat-dwell">0ms</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- Bottom Static Orange Bar -->
+            <div class="bg-safety py-2 border-t border-b border-border-dim flex justify-center items-center shrink-0">
+                <div class="text-[10px] font-bold text-void uppercase tracking-widest font-sans">
+                    // KEYSTROKE DYNAMICS
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --------------------------------------------------------
+        // 1. TOPOGRAPHICAL SCANNER EFFECT (LEFT COLUMN)
+        // --------------------------------------------------------
+        const topoBgCanvas = document.getElementById('topo-bg-canvas');
+        const heroLeftCol = document.getElementById('hero-left-col');
+        if (!topoBgCanvas || !heroLeftCol) return;
+
+        const topoBgCtx = topoBgCanvas.getContext('2d');
+
+        let tWidth, tHeight;
+        let tMouse = { x: -1000, y: -1000 };
+
+        function initTopoBg() {
+            tWidth = topoBgCanvas.width = heroLeftCol.offsetWidth;
+            tHeight = topoBgCanvas.height = heroLeftCol.offsetHeight;
+        }
+
+        window.addEventListener('resize', initTopoBg);
+
+        heroLeftCol.addEventListener('mousemove', (e) => {
+            const rect = topoBgCanvas.getBoundingClientRect();
+            tMouse.x = e.clientX - rect.left;
+            tMouse.y = e.clientY - rect.top;
+        });
+
+        heroLeftCol.addEventListener('mouseleave', () => {
+            tMouse.x = -1000;
+            tMouse.y = -1000;
+        });
+
+        const gridSpacing = 35;
+
+        function animateTopoBg() {
+            if (!tWidth || !tHeight) {
+                requestAnimationFrame(animateTopoBg);
+                return;
+            }
+
+            topoBgCtx.clearRect(0, 0, tWidth, tHeight);
+
+            const cols = Math.floor(tWidth / gridSpacing) + 2;
+            const rows = Math.floor(tHeight / gridSpacing) + 2;
+            const points = [];
+
+            for (let i = 0; i < cols; i++) {
+                points[i] = [];
+                for (let j = 0; j < rows; j++) {
+                    let bx = i * gridSpacing;
+                    let by = j * gridSpacing;
+
+                    let dx = tMouse.x - bx;
+                    let dy = tMouse.y - by;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+
+                    let radius = 180;
+                    let active = dist < radius;
+                    let elevation = 0;
+
+                    if (active) {
+                        elevation = Math.exp(-(dist * dist) / (radius * radius * 0.5)) * 40;
+                    }
+
+                    points[i][j] = {
+                        x: bx,
+                        y: by - elevation,
+                        dist: dist,
+                        active: active
+                    };
+                }
+            }
+
+            topoBgCtx.lineWidth = 1;
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    let p = points[i][j];
+                    if (p.active) {
+                        topoBgCtx.beginPath();
+                        if (i < cols - 1 && points[i + 1][j].active) {
+                            topoBgCtx.moveTo(p.x, p.y);
+                            topoBgCtx.lineTo(points[i + 1][j].x, points[i + 1][j].y);
+                        }
+                        if (j < rows - 1 && points[i][j + 1].active) {
+                            topoBgCtx.moveTo(p.x, p.y);
+                            topoBgCtx.lineTo(points[i][j + 1].x, points[i][j + 1].y);
+                        }
+                        topoBgCtx.strokeStyle = `rgba(255, 69, 0, ${0.5 * (1 - p.dist / 180)})`;
+                        topoBgCtx.stroke();
+                    }
+                }
+            }
+
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    let p = points[i][j];
+                    topoBgCtx.beginPath();
+                    topoBgCtx.arc(p.x, p.y, p.active ? 2 : 1, 0, Math.PI * 2);
+                    if (p.active) {
+                        topoBgCtx.fillStyle = `rgba(255, 69, 0, ${Math.max(0.3, 1 - p.dist / 180)})`;
+                    } else {
+                        topoBgCtx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                    }
+                    topoBgCtx.fill();
+                }
+            }
+
+            if (tMouse.x > 0 && tMouse.y > 0) {
+                topoBgCtx.beginPath();
+                topoBgCtx.strokeStyle = 'rgba(255, 69, 0, 0.8)';
+                topoBgCtx.moveTo(tMouse.x - 12, tMouse.y);
+                topoBgCtx.lineTo(tMouse.x + 12, tMouse.y);
+                topoBgCtx.moveTo(tMouse.x, tMouse.y - 12);
+                topoBgCtx.lineTo(tMouse.x, tMouse.y + 12);
+                topoBgCtx.stroke();
+            }
+
+            requestAnimationFrame(animateTopoBg);
+        }
+
+        // --------------------------------------------------------
+        // 2. KEYSTROKE DYNAMICS VISUALIZATION (RIGHT COLUMN)
+        // --------------------------------------------------------
+        const canvas = document.getElementById('topo-scanner');
+        const container = document.getElementById('canvas-container');
+        const ctx = canvas.getContext('2d');
+        const demoInput = document.getElementById('keystroke-demo-input');
+
+        let width, height;
+        const statKeys = document.getElementById('stat-keys');
+        const statDwell = document.getElementById('stat-dwell');
+
+        function initCanvas() {
+            width = canvas.width = container.offsetWidth;
+            height = canvas.height = container.offsetHeight;
+        }
+        window.addEventListener('resize', initCanvas);
+
+        let keyEvents = [];
+        let activeKeys = {};
+        let totalKeys = 0;
+        let recentDwells = [];
+
+        if (demoInput) {
+            demoInput.addEventListener('keydown', (e) => {
+                if (!activeKeys[e.key]) activeKeys[e.key] = Date.now();
+            });
+
+            demoInput.addEventListener('keyup', (e) => {
+                if (activeKeys[e.key]) {
+                    const dwell = Date.now() - activeKeys[e.key];
+                    addKeyEvent(e.key, dwell, Date.now());
+                    delete activeKeys[e.key];
+                }
+            });
+        }
+
+        function addKeyEvent(key, dwell, timestamp) {
+            keyEvents.push({
+                key: key,
+                dwell: dwell,
+                time: timestamp,
+                x: width + 50
+            });
+
+            totalKeys++;
+            statKeys.innerText = totalKeys;
+
+            recentDwells.push(dwell);
+            if (recentDwells.length > 5) recentDwells.shift();
+            const currentAvgDwell = Math.round(recentDwells.reduce((a, b) => a + b, 0) / recentDwells.length);
+            statDwell.innerText = currentAvgDwell + 'ms';
+        }
+
+        function animateScanner() {
+            if (!width || !height || !isFinite(width) || !isFinite(height)) {
+                requestAnimationFrame(animateScanner);
+                return;
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.strokeStyle = '#27272A';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+
+            const scanX = width - ((Date.now() / 15) % width);
+            ctx.fillStyle = '#FF4500';
+            ctx.fillRect(scanX, 0, 1, height);
+
+            let grad = ctx.createLinearGradient(scanX, 0, scanX + 30, 0);
+            grad.addColorStop(0, 'rgba(255, 69, 0, 0.15)');
+            grad.addColorStop(1, 'rgba(255, 69, 0, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(scanX + 1, 0, 30, height);
+
+            const speed = 4;
+            ctx.font = "bold 10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+
+            for (let i = keyEvents.length - 1; i >= 0; i--) {
+                let ev = keyEvents[i];
+                ev.x -= speed;
+
+                if (ev.x < -50) {
+                    keyEvents.splice(i, 1);
+                    continue;
+                }
+
+                const barHeight = Math.min(ev.dwell * 1.5, height * 0.8);
+                const isAnomaly = ev.dwell > 300 || ev.dwell < 30;
+
+                ctx.fillStyle = isAnomaly ? '#FF4500' : '#F4F4F5';
+                ctx.fillRect(ev.x - 3, (height / 2) - (barHeight / 2), 6, barHeight);
+
+                if (i > 0) {
+                    const prevEv = keyEvents[i - 1];
+                    ctx.beginPath();
+                    ctx.moveTo(ev.x, height / 2);
+                    ctx.lineTo(ev.x + (prevEv.x - ev.x) / 2, height / 2);
+                    ctx.lineTo(ev.x + (prevEv.x - ev.x) / 2, height / 2 + (isAnomaly ? 10 : -10));
+                    ctx.lineTo(prevEv.x, height / 2 + (isAnomaly ? 10 : -10));
+                    ctx.strokeStyle = isAnomaly ? 'rgba(255, 69, 0, 0.5)' : 'rgba(244, 244, 245, 0.2)';
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#71717A';
+                ctx.fillText(ev.key.toUpperCase(), ev.x, (height / 2) + (barHeight / 2) + 20);
+
+                ctx.fillStyle = isAnomaly ? '#FF4500' : '#F4F4F5';
+                ctx.fillText(ev.dwell + 'ms', ev.x, (height / 2) - (barHeight / 2) - 10);
+            }
+
+            requestAnimationFrame(animateScanner);
+        }
+
+        setTimeout(() => {
+            initTopoBg();
+            animateTopoBg();
+            initCanvas();
+            animateScanner();
+        }, 100);
+    });
+</script>
+{% endblock %}
